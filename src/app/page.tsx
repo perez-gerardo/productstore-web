@@ -1,65 +1,151 @@
-import Image from "next/image";
+import Link from 'next/link';
+import Image from 'next/image';
+import { Product, ApiResponse } from '@/types/product';
+import ArrowBadgeButton from '@/components/ui/ArrowBadgeButton';
 
-export default function Home() {
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+
+interface Category { id: number; nombre: string; }
+
+async function getProducts(categoryId?: string): Promise<Product[]> {
+  try {
+    const url = categoryId
+      ? `${API_URL}/products?categoryId=${categoryId}`
+      : `${API_URL}/products`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const data: ApiResponse<Product[]> = await res.json();
+    return data.success ? data.data : [];
+  } catch { return []; }
+}
+
+async function getCategories(): Promise<Category[]> {
+  try {
+    const res = await fetch(`${API_URL}/categories`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const data: ApiResponse<Category[]> = await res.json();
+    return data.success ? data.data : [];
+  } catch { return []; }
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+  const [products, categories] = await Promise.all([getProducts(category), getCategories()]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      {/* Hero */}
+      <section className="bg-zinc-950 text-white py-24 px-4">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-lime-400 text-xs font-semibold uppercase tracking-[0.2em] mb-4">
+            Mini Marketplace · TECSUP
           </p>
+          <h1 className="font-[family-name:var(--font-archivo)] font-black text-5xl md:text-7xl uppercase tracking-tight leading-none mb-6">
+            Tecnología<br />
+            <span className="text-lime-300">al mejor</span><br />
+            precio.
+          </h1>
+          <p className="text-zinc-400 max-w-md mb-8 text-base leading-relaxed">
+            Encuentra laptops, periféricos, monitores y más. Catálogo actualizado en tiempo real.
+          </p>
+          <Link href="#catalogo">
+            <ArrowBadgeButton label="Ver catálogo" />
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Catálogo */}
+      <section id="catalogo" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+          <h2 className="font-[family-name:var(--font-archivo)] font-extrabold text-3xl uppercase tracking-tight text-zinc-950">
+            Productos
+          </h2>
+          {/* Filtro categorías */}
+          {categories.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/"
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition border ${
+                  !category
+                    ? 'bg-zinc-950 text-white border-zinc-950'
+                    : 'border-zinc-200 text-zinc-600 hover:border-zinc-400'
+                }`}
+              >
+                Todos
+              </Link>
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/?category=${cat.id}`}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition border ${
+                    category === String(cat.id)
+                      ? 'bg-zinc-950 text-white border-zinc-950'
+                      : 'border-zinc-200 text-zinc-600 hover:border-zinc-400'
+                  }`}
+                >
+                  {cat.nombre}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-      </main>
-    </div>
+
+        {products.length === 0 ? (
+          <div className="text-center py-24 text-zinc-400">No hay productos disponibles.</div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map((product) => (
+              <Link
+                key={product.id}
+                href={`/products/${product.id}`}
+                className="group bg-neutral-100 rounded-3xl p-6 flex flex-col gap-4 hover:shadow-xl transition-shadow"
+              >
+                {/* Imagen */}
+                <div className="bg-white rounded-2xl overflow-hidden aspect-video relative">
+                  {product.imageUrl ? (
+                    <Image
+                      src={product.imageUrl}
+                      alt={product.nombre}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-4xl">🛍️</div>
+                  )}
+                </div>
+
+                {/* Meta */}
+                {product.category && (
+                  <p className="text-xs font-bold text-lime-600 uppercase tracking-widest">
+                    {product.category.nombre}
+                  </p>
+                )}
+                <h3 className="font-[family-name:var(--font-archivo)] font-bold text-lg text-zinc-900 leading-tight">
+                  {product.nombre}
+                </h3>
+                {product.descripcion && (
+                  <p className="text-zinc-500 text-sm leading-relaxed line-clamp-2 flex-1">
+                    {product.descripcion}
+                  </p>
+                )}
+                <div className="flex items-center justify-between mt-auto">
+                  <p className="font-[family-name:var(--font-archivo)] font-black text-2xl text-zinc-950">
+                    S/ {product.precio}
+                  </p>
+                  <span className="w-9 h-9 rounded-full bg-zinc-950 text-lime-300 flex items-center justify-center text-lg group-hover:bg-lime-300 group-hover:text-zinc-950 transition-colors">
+                    →
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </>
   );
 }

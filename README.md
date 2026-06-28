@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# productstore-web
 
-## Getting Started
+Frontend for **ProductStore**, a full-stack mini marketplace built as part of the *Desarrollo de Aplicaciones Web Avanzado* course at TECSUP (Week 15).
 
-First, run the development server:
+Live demo: **[productstore.vercel.app](https://productstore.vercel.app)** *(update after deploy)*
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS |
+| Fonts | Archivo + Inter (Google Fonts) |
+| Icons | Lucide React |
+| Auth | JWT via HttpOnly cookie (set by API) |
+
+## 📁 Project Structure
+
+```
+src/
+├── app/
+│   ├── layout.tsx           # Root layout — fonts, Navbar, Footer
+│   ├── globals.css          # Global styles
+│   ├── page.tsx             # Home — hero + category filter + product grid
+│   ├── login/page.tsx       # Login form
+│   ├── register/page.tsx    # Register form
+│   ├── admin/page.tsx       # Admin dashboard — CRUD products (ADMIN only)
+│   └── products/
+│       └── [id]/page.tsx    # Product detail page
+├── components/
+│   ├── Navbar.tsx           # Sticky navbar — role-aware links
+│   ├── Footer.tsx           # Dark footer
+│   └── ui/
+│       └── ArrowBadgeButton.tsx  # Signature pill CTA button
+├── middleware.ts             # Next.js middleware — route protection by role
+└── types/
+    └── product.ts           # TypeScript interfaces
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✨ Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- 🏪 **Product catalog** with real-time data from API
+- 🗂️ **Category filter** — chip-based filtering
+- 🔐 **Authentication** — Login / Register with JWT (HttpOnly cookie)
+- 🛡️ **Route protection** — `/admin` requires ADMIN role (Next.js middleware)
+- 🎛️ **Admin dashboard** — Full CRUD for products
+- 📱 **Fully responsive** — Mobile-first design
+- 🎨 **Premium design** — Dark hero, lime accent, Archivo font
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🚀 Local Setup
 
-## Learn More
+```bash
+# 1. Clone the repo
+git clone https://github.com/perez-gerardo/productstore-web.git
+cd productstore-web
 
-To learn more about Next.js, take a look at the following resources:
+# 2. Install dependencies
+npm install
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# 3. Configure environment
+echo "NEXT_PUBLIC_API_URL=http://localhost:3001/api" > .env.local
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 4. Start dev server (make sure backend is running on :3001)
+npm run dev
+```
 
-## Deploy on Vercel
+Open [http://localhost:3000](http://localhost:3000).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## ⚙️ Environment Variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `NEXT_PUBLIC_API_URL` | Backend API base URL | `https://productstore-api.onrender.com/api` |
+
+## 🔐 Route Protection Matrix
+
+| Route | Guest | CUSTOMER | ADMIN |
+|-------|-------|----------|-------|
+| `/` | ✅ | ✅ | ✅ |
+| `/products/:id` | ✅ | ✅ | ✅ |
+| `/login` | ✅ | ↩ home | ↩ home |
+| `/register` | ✅ | ↩ home | ↩ home |
+| `/admin` | ❌ → login | ❌ → home | ✅ |
+
+## 🚢 Deployment
+
+Deployed on **Vercel**.
+
+```bash
+npx vercel --prod
+```
+
+## 👤 Author
+
+**Gerardo Perez Antonio**  
+5th Cycle — Diseño y Desarrollo de Software · TECSUP  
+[LinkedIn](https://linkedin.com/in/gerardo-perezz) · [GitHub](https://github.com/perez-gerardo)
